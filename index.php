@@ -3,23 +3,26 @@ require 'db.php';
 $msg = '';
 $tab = isset($_GET['tab']) ? $_GET['tab'] : 'student';
 
-// 1. ล็อกอินนักศึกษา
+// 1. ล็อกอินนักศึกษา (เช็กทั้งรหัสนักศึกษา และ ชื่อ-สกุล ให้ตรงกัน)
 if (isset($_POST['login_student'])) {
-    $std_id = trim($_POST['student_id']);
-    $stmt = $pdo->prepare("SELECT * FROM students WHERE student_id = ?");
-    $stmt->execute([$std_id]);
+    $std_id   = trim($_POST['student_id']);
+    $fullname = trim($_POST['fullname']);
+
+    $stmt = $pdo->prepare("SELECT * FROM students WHERE student_id = ? AND fullname = ?");
+    $stmt->execute([$std_id, $fullname]);
     $student = $stmt->fetch();
 
     if ($student) {
-        $_SESSION['role'] = 'student';
+        $_SESSION['role']       = 'student';
         $_SESSION['student_id'] = $student['student_id'];
-        $_SESSION['fullname'] = $student['fullname'];
+        $_SESSION['fullname']   = $student['fullname'];
         header("Location: student.php");
         exit;
     } else {
-        $msg = '<div class="alert alert-danger">ไม่พบรหัสนักศึกษานี้ในระบบ</div>';
+        $msg = '<div class="alert alert-danger">รหัสนักศึกษา หรือ ชื่อ-สกุล ไม่ตรงกับในระบบ</div>';
     }
 }
+
 
 // 2. ล็อกอินครู
 if (isset($_POST['login_teacher'])) {
