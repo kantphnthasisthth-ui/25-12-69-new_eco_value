@@ -18,7 +18,6 @@ $auto_role = $_GET['role'] ?? ($liff_params['role'] ?? ($_POST['role'] ?? ''));
 $auto_code = trim($_GET['code'] ?? ($liff_params['code'] ?? ($_POST['user_code'] ?? '')));
 $locked_fullname = '';
 
-
 // ค้นหาชื่อจริงจากฐานข้อมูลเพื่อนำมาโชว์ยืนยัน
 if ($auto_code !== '' && ($auto_role === 'student' || $auto_role === 'teacher')) {
     if ($auto_role === 'student') {
@@ -27,12 +26,13 @@ if ($auto_code !== '' && ($auto_role === 'student' || $auto_role === 'teacher'))
         $row_chk = $stmt_chk->fetch();
         if ($row_chk) $locked_fullname = $row_chk['fullname'];
     } else {
-        $stmt_chk = $pdo->prepare("SELECT fullname FROM teachers WHERE username = ?");
+        $stmt_chk = $pdo->prepare("SELECT teacher_name FROM teachers WHERE username = ?");
         $stmt_chk->execute([$auto_code]);
         $row_chk = $stmt_chk->fetch();
-        if ($row_chk) $locked_fullname = $row_chk['fullname'];
+        if ($row_chk) $locked_fullname = $row_chk['teacher_name'];
     }
 }
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $line_uid = trim($_POST['line_user_id'] ?? '');
@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $status = 'danger';
                 $msg = '❌ ไม่พบรหัสนักศึกษานี้ในระบบ';
             }
-        } else {
-            $stmt = $pdo->prepare("SELECT id, fullname FROM teachers WHERE username = ?");
+                } else {
+            $stmt = $pdo->prepare("SELECT id, teacher_name FROM teachers WHERE username = ?");
             $stmt->execute([$code]);
             $user = $stmt->fetch();
 
@@ -67,8 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $upd = $pdo->prepare("UPDATE teachers SET line_user_id = ? WHERE username = ?");
                 $upd->execute([$line_uid, $code]);
                 $status = 'success';
-                $msg = "✅ เชื่อมต่อบัญชีครูผู้สอน ({$user['fullname']}) สำเร็จแล้ว!";
-                sendLinePush($line_uid, "✅ เชื่อมต่อระบบส่งงานสำเร็จ!\nครูผู้สอน: {$user['fullname']}\nระบบจะแจ้งเตือนทันทีเมื่อมีนักศึกษาส่งงานครับ");
+                $msg = "✅ เชื่อมต่อบัญชีครูผู้สอน ({$user['teacher_name']}) สำเร็จแล้ว!";
+                sendLinePush($line_uid, "✅ เชื่อมต่อระบบส่งงานสำเร็จ!\nครูผู้สอน: {$user['teacher_name']}\nระบบจะแจ้งเตือนทันทีเมื่อมีนักศึกษาส่งงานครับ");
             } else {
                 $status = 'danger';
                 $msg = '❌ ไม่พบ Username ครูผู้สอนนี้ในระบบ';
